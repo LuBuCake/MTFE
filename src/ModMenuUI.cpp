@@ -73,6 +73,80 @@ namespace ModMenu
         {
             This<void>(M->DrawString, Unit, Text.c_str(), X, Y, &Color, Scale);
         }
+        // Width of an ASCII string in menu pixels at scale 1. DrawString uses a 36 px font (0xF52E14); each glyph's
+        // advance is in 1/128 of that size, the same widths the English messages carry ((width << 16) | glyph).
+        // Measured in game: a 4265-unit line spans about 1270 px, so ~0.3 px per unit (36/128 plus spacing).
+        int TextWidth(const std::string& Text)
+        {
+            static constexpr std::uint8_t kAdvance[0x5F] = {
+                31, 26, 36, 61, 61, 94, 79, 26, 36, 36, 61, 64, 31, 36, 31, 61, // ' '..'/'
+                61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 31, 31, 61, 64, 61, 63, // '0'..'?'
+                91, 77, 79, 79, 79, 73, 68, 86, 79, 31, 61, 79, 68, 91, 79, 86, // '@'..'O'
+                73, 86, 79, 73, 65, 79, 73, 104, 73, 72, 68, 36, 61, 36, 61, 61, // 'P'..'_'
+                98, 61, 68, 61, 68, 61, 36, 68, 68, 31, 29, 61, 31, 98, 68, 68, // '`'..'o'
+                68, 68, 42, 61, 36, 68, 59, 87, 61, 58, 55, 36, 31, 36, 61,     // 'p'..'~'
+            };
+            int Units = 0;
+            for (const char C : Text)
+            {
+                const auto Index = static_cast<unsigned char>(C) - 0x20;
+                Units += Index < sizeof(kAdvance) ? kAdvance[Index] : 61;
+            }
+            return Units * 3 / 10;
+        }
+
+        // Help text under the list, word wrapped so a long description stays on screen: up to 3 lines of at most
+        // kHelpWidth px, centered around the vanilla help line (y 525); words past the 3rd line are cut with "...".
+        constexpr int kHelpWidth = 1120, kHelpLineHeight = 38, kHelpMaxLines = 3;
+
+        std::vector<std::string> WrapText(const std::string& Text, int MaxWidth, int MaxLines)
+        {
+            std::vector<std::string> Lines;
+            std::string Line;
+            std::size_t Pos = 0;
+            while (Pos < Text.size())
+            {
+                const auto End = Text.find(' ', Pos);
+                const auto Word = Text.substr(Pos, End == std::string::npos ? std::string::npos : End - Pos);
+                Pos = End == std::string::npos ? Text.size() : End + 1;
+                if (Word.empty())
+                {
+                    continue;
+                }
+                const auto Candidate = Line.empty() ? Word : Line + " " + Word;
+                if (Line.empty() || TextWidth(Candidate) <= MaxWidth)
+                {
+                    Line = Candidate;
+                    continue;
+                }
+                Lines.push_back(Line);
+                Line = Word;
+                if (static_cast<int>(Lines.size()) == MaxLines)
+                {
+                    Lines.back() += "...";
+                    return Lines;
+                }
+            }
+            if (!Line.empty())
+            {
+                Lines.push_back(Line);
+            }
+            return Lines;
+        }
+
+        std::uint32_t White(void* Unit);
+
+        void DrawHelpText(void* Unit, const std::string& Text)
+        {
+            const auto Lines = WrapText(Text, kHelpWidth, kHelpMaxLines);
+            int Y = kHelpY - (Lines.size() > 1 ? kHelpLineHeight / 2 : 0);
+            for (const auto& Line : Lines)
+            {
+                DrawText(Unit, Line, kCenterX, Y, White(Unit), 1.0f);
+                Y += kHelpLineHeight;
+            }
+        }
+
         void DrawMsg(void* Unit, std::uint32_t Message, int X, int Y, std::uint32_t Color, float Scale)
         {
             This<void>(M->DrawMessage, Unit, Message, X, Y, &Color, Scale);
@@ -416,7 +490,7 @@ namespace ModMenu
             if (!Count)
             {
                 DrawText(Unit, "No mod settings installed", kCenterX, kRowsY[0], RowColor(Unit, false), RowScale(Unit, false));
-                DrawText(Unit, "Plugins add their pages here through the MTFE menu API.", kCenterX, kHelpY, White(Unit), 1.0f);
+                DrawHelpText(Unit, "Plugins add their pages here through the MTFE menu API.");
                 This<void>(M->ButtonHint, Unit, 2u, -1);
                 return;
             }
@@ -505,7 +579,7 @@ namespace ModMenu
             }
             if (!Help.empty())
             {
-                DrawText(Unit, Help, kCenterX, kHelpY, White(Unit), 1.0f);
+                DrawHelpText(Unit, Help);
             }
             This<void>(M->ButtonHint, Unit, 0u, -1);
         }
