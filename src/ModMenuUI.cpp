@@ -12,7 +12,7 @@
     along with MTFE. If not, see <https://www.gnu.org/licenses/>.
 */
 
-// Extras > Special Settings > MODS: the row added to the Special Settings list (uIdStartUp0c, next to COSTUME SELECT /
+// Play Game > Special Settings > Mods: the row added to the Special Settings list (uIdStartUp0c, next to COSTUME SELECT /
 // FILTER SELECT / INFINITE AMMO) and our own page (a uIdOption05 instance, KEYBOARD/MOUSE layout top31, with a
 // cloned vtable whose init/move are ours). Until 2026-11-19 the row was in Options, where a 9th row went past the
 // list's background. Everything is drawn with the menu's own
@@ -656,7 +656,7 @@ namespace ModMenu
             return Unit;
         }
 
-        // ---- the MODS row in Extras > Special Settings ------------------------------------------------------------
+        // ---- the MODS row in Play Game > Special Settings ------------------------------------------------------------
         // uIdStartUp0c (layout top10): 3 rows, COSTUME SELECT / FILTER SELECT / INFINITE AMMO, at y 250/300/350 (table
         // 0x1131ED4, highlights sel_02/04/06 at 0x1131EC8), cursor +0x48, unlocked rows +0x188 (3, or 7 once the save
         // unlocks infinite ammo), help at y 525. MODS is a 4th row at y 400, still inside the panel; confirming it fades
@@ -905,7 +905,7 @@ namespace ModMenu
             const auto* Code = reinterpret_cast<const std::uint8_t*>(Call.Site);
             if (Code[0] != 0xE8)
             {
-                Log::Error("mod menu: {:08X} is not a call - Special Settings > MODS disabled", Call.Site);
+                Log::Error("mod menu: {:08X} is not a call - Play Game > Special Settings > Mods disabled", Call.Site);
                 return;
             }
             if (!CallIs(Call.Site, Call.Target))
@@ -930,6 +930,6 @@ namespace ModMenu
         SpecialTitleOriginal = Hook::WriteCall5(M->CallSpecialTitle, reinterpret_cast<std::uintptr_t>(&SpecialTitleHook));
         SpecialHelpOriginal = Hook::WriteCall5(M->CallSpecialHelp, reinterpret_cast<std::uintptr_t>(&SpecialHelpHook));
         CursorIdleOriginal = Hook::WriteCall5(M->CallCursorIdle, reinterpret_cast<std::uintptr_t>(&CursorIdleHook));
-        Log::Info("mod menu: Extras > Special Settings > MODS on");
+        Log::Info("mod menu: Play Game > Special Settings > Mods on");
     }
 }

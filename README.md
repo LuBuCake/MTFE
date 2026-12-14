@@ -7,7 +7,7 @@ Plugin loader for games on Capcom's **MT Framework**. It currently supports **Re
 
 * **Plugins**: loads the DLL plugins in `MTFE\Plugins`. Plugins are written with [CommonLibRE5](https://github.com/LuBuCake/CommonLibRE5).
 * **Mod folders**: put a mod in `MTFE\Mods\<mod name>\` and the game uses its files instead of the original ones, without replacing any game file. `.arc` files are matched by name; any other file by its game path (`pawn\`, `stage\`, `effect\`...). When two mods have the same file, the folder that comes last in alphabetical order wins. A folder whose name starts with `-` is disabled.
-* **Mod settings menu**: plugins get their own settings page in the game's **Extras > Special Settings > MODS**, usable with keyboard, controller and mouse. Settings are saved in `MTFE\Config\<plugin>.ini`.
+* **Mod settings menu**: plugins get their own settings page in the game's **Play Game > Special Settings > Mods**, usable with keyboard, controller and mouse. Settings are saved in `MTFE\Config\<plugin>.ini`.
 * **Launcher fix**: closes Capcom's `Launcher.exe`, which otherwise keeps running after the game closes, so Steam shows the game as running.
 * Also loads the plugins of the older RE5 Plugin Loader (`<game>\plugins`).
 
@@ -34,7 +34,7 @@ Plugin loader for games on Capcom's **MT Framework**. It currently supports **Re
 | `[Loader] bCloseLauncher` | 1 | close `Launcher.exe` |
 | `[Resources] bModFolders` | 1 | mod folders in `MTFE\Mods` |
 | `[Resources] bLogModFiles` | 1 | log every mod file used |
-| `[Menu] bModsMenu` | 1 | the MODS menu |
+| `[Menu] bModsMenu` | 1 | the Mods menu |
 | `[Debug] bConsole` | 0 | console window with the log |
 
 ## Writing Plugins

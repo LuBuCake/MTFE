@@ -42,7 +42,7 @@ Both are `extern "C"` (`__cdecl`), so the names are exported undecorated. Plugin
 
 ## Settings Menu (`MTFE_INTERFACE_MENU`)
 
-Each plugin gets one page in **Extras > Special Settings > MODS** (main menu), drawn by the game's own menu (keyboard, controller, mouse). The MODS list shows the pages in plugin load order.
+Each plugin gets one page in **Play Game > Special Settings > Mods**, drawn by the game's own menu (keyboard, controller, mouse). The Mods list shows the pages in plugin load order.
 
 | Function | |
 | --- | --- |
@@ -67,7 +67,7 @@ Each plugin gets one page in **Extras > Special Settings > MODS** (main menu), d
 * Texts: ASCII 0x20..0x7E (the menu font has no accented letters; other characters become `?`).
 * Game key codes: keyboard 1..0x61, mouse 0x62..0x66. CommonLibRE5 has `RE::GameKey::IsDown(code)`, `RE::GameKey::Watch` (key-down edge), `RE::GameKey::ToVirtualKey(code)` (Windows virtual key) and constants like `kF8`.
 * C++ wrapper: `MTFE/Menu.h` (`MTFE::Menu::AddToggle(...)` and so on, callbacks as `std::function`). Full example: `examples/HelloRE5` in CommonLibRE5.
-* `[Menu] bModsMenu=0` in `MTFE.ini` hides the MODS row; the API keeps working and the values are still saved.
+* `[Menu] bModsMenu=0` in `MTFE.ini` hides the Mods row; the API keeps working and the values are still saved.
 
 ```cpp
 #include <MTFE/MTFE.h>
